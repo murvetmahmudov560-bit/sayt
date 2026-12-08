@@ -1,0 +1,479 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "LusiveCar",
+    "type": "ecommerce"
+  },
+  "stage": "DEPLOY_PREVIEW",
+  "stageOrder": [
+    "DISCOVERY",
+    "DESIGN",
+    "FRONTEND_BUILD",
+    "FRONTEND_REVIEW",
+    "ADMIN_DESIGN",
+    "ADMIN_BUILD",
+    "INTEGRATION_TEST",
+    "ADMIN_REVIEW",
+    "DEPLOY_PREVIEW",
+    "PRODUCTION_APPROVAL",
+    "PRODUCTION_DEPLOY",
+    "HANDOVER"
+  ],
+  "revision": "catalog-return-filters-1",
+  "approvals": {
+    "design": {
+      "revision": "design-1",
+      "approvedAt": "2026-12-07T08:28:08.4968924Z",
+      "source": "Bu söhbətdə istifadəçinin tesdiqleyirem cavabı."
+    },
+    "frontend": {
+      "revision": "frontend-1",
+      "approvedAt": "2026-12-07T08:37:07.0599238Z",
+      "source": "Bu söhbətdə istifadəçinin tesdiq edirem cavabı."
+    },
+    "admin": {
+      "revision": "integration-1",
+      "approvedAt": "2026-12-07T09:05:28.3415215Z",
+      "source": "Bu söhbətdə istifadəçinin inteqrasiya və admin yoxlaması sorğusuna tesdiqle cavabı."
+    },
+    "integration": {
+      "revision": "integration-1",
+      "approvedAt": "2026-12-07T09:05:28.3415215Z",
+      "source": "Bu söhbətdə istifadəçinin inteqrasiya və admin yoxlaması sorğusuna tesdiqle cavabı."
+    },
+    "production": null
+  },
+  "checks": [
+    {
+      "revision": "design-1",
+      "environment": "Yerli Windows mühiti və rəsmi sənədlər",
+      "result": "Node.js 24.22.3 minimum versiya tələbini ödəyir. Next.js dil marşrutları, Supabase inteqrasiyası və Vercel hostinq dəstəyi sənədlərdə yoxlanıldı.",
+      "evidence": [
+        "https://nextjs.org/docs/app/getting-started/installation",
+        "https://nextjs.org/docs/app/guides/internationalization",
+        "https://supabase.com/docs/guides/getting-started/quickstarts/nextjs",
+        "https://vercel.com/docs/frameworks/full-stack/nextjs"
+      ]
+    },
+    {
+      "revision": "frontend-1",
+      "environment": "Windows, Node.js 24, Next.js 16.5.0",
+      "result": "Uğurlu",
+      "evidence": [
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck"
+      ]
+    },
+    {
+      "revision": "frontend-1",
+      "environment": "Yerli Chrome, 1440px masaüstü və 390px mobil",
+      "result": "Uğurlu",
+      "evidence": [
+        "HTTP 200 və naməlum məhsul üçün 404",
+        "İngilis və alman dilləri, mobil menyu və şəkillər",
+        "Marka, model, il və kateqoriya filtrləri, boş nəticə və filtr sıfırlaması",
+        "Dil dəyişəndə səbətin saxlanması, avro qiyməti və miqdar dəyişikliyi",
+        "Demo sifariş təsdiqi və səbətin boşaldılması"
+      ]
+    },
+    {
+      "revision": "admin-design-1",
+      "environment": "Supabase bağlantısı",
+      "result": "Layihələri oxumaq mümkün oldu. Tokio regionunda bir aktiv layihə görünür. LusiveCar üçün layihə seçimi edilməyib.",
+      "evidence": "Supabase layihə siyahısı"
+    },
+    {
+      "revision": "admin-design-1",
+      "environment": "Supabase, mövcud Tokio layihəsi",
+      "result": "Public sxemdə cədvəl və tətbiq olunmuş migration qeydi aşkar edilmədi.",
+      "evidence": [
+        "Supabase list_tables: public",
+        "Supabase list_migrations"
+      ]
+    },
+    {
+      "revision": "admin-1",
+      "environment": "Tokio Supabase test layihəsi",
+      "result": "İki migration tətbiq olundu. 7 cədvəldə RLS aktivdir. Anonim və adi autentifikasiyalı sessiyalarda komanda və sifariş icazələri məhduddur.",
+      "evidence": [
+        "20261207084155_lusivecar_admin_baseline",
+        "20261207084306_lusivecar_catalog_management",
+        "4 demo məhsul, 0 sahib, 0 təsdiqlənmiş hesab"
+      ]
+    },
+    {
+      "revision": "admin-1",
+      "environment": "Yerli Next.js və Chrome",
+      "result": "Build, lint və typecheck uğurludur. Müştəri və admin giriş ekranları, girişsiz admin bloklaması və əvvəlki storefront ssenariləri sınaqdan keçirildi.",
+      "evidence": [
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck",
+        "Chrome storefront və admin browser sınaqları"
+      ]
+    },
+    {
+      "revision": "admin-1",
+      "environment": "Tokio Supabase test layihəsi və yerli qeydiyyat səhifəsi",
+      "result": "Təqdim edilən ünvan üçün hesab tapılmadı. Qeydiyyat səhifəsi HTTP 200 qaytardı.",
+      "evidence": [
+        "Supabase hesab sorğusu: 0 uyğun hesab",
+        "http://localhost:3000/en/account?mode=signup"
+      ]
+    },
+    {
+      "revision": "admin-1",
+      "environment": "Yerli server və Supabase Auth",
+      "result": "Sandbox daxilində Auth bağlantısı EACCES qaytarırdı. Server bağlantı icazəsi ilə yenidən başladıldı. Auth parametrləri HTTP 200, sınaq giriş cəhdi gözlənilən invalid_credentials cavabını qaytardı.",
+      "evidence": [
+        "http://localhost:3000/en/account?mode=signup",
+        "Supabase Auth settings 200",
+        "Supabase Auth invalid_credentials 400"
+      ]
+    },
+    {
+      "revision": "admin-1",
+      "environment": "Tokio Supabase və yerli LusiveCar",
+      "result": "Təsdiqlənmiş hesaba sahib, kataloq və sifariş icazələri bağlandı. Sahib səlahiyyəti ilə sınaq kataloq yazısı uğurlu oldu və geri qaytarıldı. Admin giriş səhifəsi HTTP 200.",
+      "evidence": [
+        "verified_owner = 1",
+        "owner_permission = true; catalog_permission = true; order_permission = true",
+        "http://localhost:3000/admin/login"
+      ]
+    },
+    {
+      "revision": "integration-1",
+      "environment": "Yerli Next.js, Chrome və Tokio Supabase",
+      "result": "Uğurlu",
+      "evidence": [
+        "Build, lint və typecheck",
+        "EN/DE, mobil görünüş, uyğunluq filtrləri və qonaq demo checkout",
+        "Admin səlahiyyəti altında məhsul adı dəyişdi, public sayt dəyişikliyi oxudu və test adı geri qaytarıldı",
+        "Qonaq demo sifarişi bazaya düşdü, admin statusu sınaq tranzaksiyasında dəyişdi",
+        "Hesabla sifariş, təkrar sorğunun eyni sifarişə bağlanması və müştərinin yalnız öz sifarişini görməsi SQL tranzaksiyasında yoxlandı"
+      ]
+    },
+    {
+      "revision": "preview-1",
+      "environment": "Yerli Next.js və Vercel hazırlığı",
+      "result": "Build və lint keçdi. Vercel əlavəsi tapıldı və hazırda quraşdırılmayıb.",
+      "evidence": [
+        "pnpm run build",
+        "pnpm run lint",
+        "Vercel əlavə axtarışı"
+      ]
+    },
+    {
+      "revision": "orders-1",
+      "environment": "Yerli Next.js, Chrome və açıq admin sessiyası",
+      "result": "Uğurlu",
+      "evidence": [
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck",
+        "Brauzerdə qonaq demo checkout",
+        "Admin panelində Almaniya təyinatlı, iki məhsullu və 278,00 EUR demo sifarişinin detallarına baxıldı"
+      ]
+    },
+    {
+      "revision": "orders-1",
+      "environment": "Stripe rəsmi sənədləri və yerli konfiqurasiya",
+      "result": "Stripe Birləşmiş Krallıq üçün mövcuddur, USD/EUR kart ödənişləri və sayta yerləşdirilən Checkout forması sənədlərdə təsdiqləndi. Yerli test açarları və Stripe bağlantısı yoxdur.",
+      "evidence": [
+        "https://stripe.com/global",
+        "https://docs.stripe.com/currencies",
+        "https://docs.stripe.com/payments/checkout"
+      ]
+    },
+    {
+      "revision": "stripe-sandbox-1",
+      "environment": "Yerli Next.js, Chrome və Supabase test bazası",
+      "result": "Build, lint və typecheck keçdi. Demo sifariş axını işləyir. Stripe test açarları olmadan webhook və nəticə səhifəsi bağlıdır. SQL sınağında yanlış məbləğ, valyuta, sessiya və token rədd edildi; düzgün test təsdiqi təkrarlananda əlavə sifariş yaranmadı.",
+      "evidence": [
+        "20261207091617_lusivecar_stripe_sandbox_payments",
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck",
+        "Chrome demo checkout",
+        "Webhook HTTP 503, nəticə səhifəsi HTTP 404"
+      ]
+    },
+    {
+      "revision": "admin-operations-1",
+      "environment": "Yerli Chrome admin sessiyası, Next.js və Supabase",
+      "result": "Sifariş nömrəsi və nümunə e-poçt üzrə axtarış, status filtri və filtrlərin sıfırlanması brauzerdə keçdi. Supabase tranzaksiyasında eyni kodla yeni məhsul və köhnə versiya ilə redaktə rədd edildi. Build, lint və typecheck keçdi.",
+      "evidence": [
+        "20261207092200_lusivecar_catalog_edit_conflicts",
+        "Yerli admin brauzer sınağı",
+        "Supabase tranzaksiya sınağı"
+      ]
+    },
+    {
+      "revision": "account-recovery-1",
+      "environment": "Yerli Chrome, Next.js və Supabase Auth",
+      "result": "Admin, ingilis və alman bərpa səhifələri, ümumi cavab, yanlış keçid və sessiyasız parol dəyişmə bloklaması yoxlanıldı. İmzalı bərpa icazəsinin müddəti, sessiya/dil bağlanması və saxtalaşdırmaya qarşı yoxlama keçdi.",
+      "evidence": [
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck",
+        "Chrome parol bərpası ssenarisi",
+        "İmzalama məntiqinin yerli sınağı"
+      ]
+    },
+    {
+      "revision": "delivery-settings-1",
+      "environment": "Yerli Chrome, Next.js və Supabase",
+      "result": "Demo çatdırılma ayarları sahib sessiyasında saxlandı. €12,50 haqq brauzerdə göstərildi və €151,50 sifariş cəmi ilə bazada yoxlandı. Test tarifi sıfıra qaytarıldı. Köhnə tarif, deaktiv ölkə və anonim yazma rədd edildi.",
+      "evidence": [
+        "20261207093230_lusivecar_delivery_settings",
+        "Brauzer demo checkout və admin ayarları",
+        "SQL tranzaksiya sınağı",
+        "pnpm run build; pnpm run lint; pnpm run typecheck"
+      ]
+    },
+    {
+      "revision": "store-content-1",
+      "environment": "Yerli Chrome, Next.js və Supabase",
+      "result": "Sahib ingilis əlaqə mətnini dəyişdirdi, mağaza dəyişikliyi göstərdi, alman mətni dəyişmədi və ilkin ingilis mətni bərpa olundu. Anonim redaktə və köhnə versiyanın üzərinə yazma bazada bloklandı.",
+      "evidence": [
+        "20261207093844_lusivecar_bilingual_store_content",
+        "Sahib brauzer dəyişikliyi",
+        "SQL tranzaksiya sınağı",
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck"
+      ]
+    },
+    {
+      "revision": "catalog-search-1",
+      "environment": "Yerli Next.js",
+      "result": "Build, lint və typecheck keçdi. Yerli server başladı. Axtarışın ayrıca brauzer sınağı davam üçün saxlanılıb.",
+      "evidence": [
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck",
+        "http://localhost:3000/en/shop"
+      ]
+    },
+    {
+      "revision": "catalog-search-2",
+      "environment": "Yerli Chrome, Next.js və Supabase kataloqu",
+      "result": "Hər iki dildə məhsul adı, kodu və avtomobil modeli üzrə axtarış, filtrlər, URL-də sorğunun saxlanması, dil dəyişikliyi və nəticəsiz sorğu yoxlanıldı. 320 və 390 piksel enində toxunma ilə axtarış işləyir və üfüqi daşma yoxdur. Tək nəticə etiketi hər iki dildə düzəldildi.",
+      "evidence": [
+        "Chrome masaüstü və mobil kataloq sınağı",
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck"
+      ]
+    },
+    {
+      "revision": "store-content-preview-1",
+      "environment": "Yerli Chrome, Next.js və Supabase test bazası",
+      "result": "Əlaqə, Çatdırılma və Qaytarma səhifələrinin altı müvəqqəti EN/DE mətni dərc edildi və brauzerdə yoxlanıldı. 320 piksel enində keçidlər, dil və bazar dəyişməsi, USD/EUR qiymətləri və checkout-dan giriş keçidi işləyir. Qonaq demo sifarişi başdan sona yoxlanıldı.",
+      "evidence": [
+        "Chrome ikidilli məzmun və mobil checkout sınağı",
+        "Chrome qonaq demo sifariş sınağı"
+      ]
+    },
+    {
+      "revision": "cart-availability-1",
+      "environment": "Yerli Next.js və Chrome",
+      "result": "İngilis və alman dillərində səbətdə stokdan artıq miqdar və satışdan çıxmış məhsul göstərilir. Səbət düzəldildikdən sonra sifariş forması yenidən aktivləşir. Qonaq demo sifariş axını və 320 piksel mobil görünüş yoxlanıldı.",
+      "evidence": [
+        "Chrome EN/DE səbət və stok sınağı",
+        "Chrome mağaza və demo sifariş sınağı",
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck"
+      ]
+    },
+    {
+      "revision": "demo-order-confirmation-1",
+      "environment": "Yerli Next.js, Chrome və Supabase test bazası",
+      "result": "Qonaq demo sifarişinin nömrəsi təsdiq səhifəsində yeniləmədən və dil dəyişikliyindən sonra saxlanılır. Səhifəyə təkrar baxış yeni sifariş göndərmir. Etibarsız və çatışmayan təsdiq kodları 404 qaytarır. Səbət və demo checkout yoxlamaları keçdi.",
+      "evidence": [
+        "Chrome sifariş təsdiqi və EN/DE sınağı",
+        "Chrome səbət və demo checkout sınağı",
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck"
+      ]
+    },
+    {
+      "revision": "guest-checkout-retry-1",
+      "environment": "Yerli Next.js, Chrome və Supabase test bazası",
+      "result": "Server sifarişi saxladıqdan sonra brauzerə cavabın çatmaması sınaqdan keçirildi. Səhifə yeniləndikdən sonra eyni tabda dəyişməyən qonaq demo sifarişi əvvəlki sorğunu və təsdiq nömrəsini qaytardı. Sonrakı yeni sifariş fərqli nömrə aldı.",
+      "evidence": [
+        "Chrome itirilmiş cavab və təkrar sifariş sınağı",
+        "Chrome səbət, demo checkout və təsdiq sınağı",
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck"
+      ]
+    },
+    {
+      "revision": "guest-checkout-retry-2",
+      "environment": "Yerli Next.js, Chrome və Supabase test bazası",
+      "result": "İlk cavab itdikdən sonra dil dəyişikliyi yeni sorğu identifikatoru yaradırdı. Qonaq demo sifarişində dil dəyişsə də təkrar cəhd eyni sifarişi qaytarır və əvvəlki versiyada saxlanan cəhdlər bərpa olunur. Təsdiqlənməmiş sifariş üçün bildiriş yeniləndi.",
+      "evidence": [
+        "Chrome cavab itkisi, dil dəyişikliyi və köhnə cəhdin bərpası",
+        "Chrome səbət, demo checkout və təsdiq sınağı",
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck"
+      ]
+    },
+    {
+      "revision": "account-checkout-return-1",
+      "environment": "Yerli Next.js və Chrome",
+      "result": "Hesab səhifəsinin dil seçimi qeydiyyat və sifarişə qayıdış yolunu saxlayır. Parol bərpasında və təsdiq keçidi uğursuz olanda sifarişə qayıtmaq olur. Mobil brauzerdə səbətdəki məhsul saxlanıldı. Bərpa e-poçtunun real ünvana çatması və real hesabda parolun dəyişdirilməsi yoxlanılmadı.",
+      "evidence": [
+        "Chrome 320 piksel hesab, qeydiyyat, parol bərpası və səbət sınağı",
+        "Hesab və admin bərpa yönləndirmələrinin sınağı",
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck"
+      ]
+    },
+    {
+      "revision": "checkout-delivery-country-1",
+      "environment": "Yerli Next.js və Chrome",
+      "result": "Çatdırılma ölkəsinin hesab səhifəsindən qayıdışda və səhifə yenilənəndə itməsi düzəldildi. Ölkə hər bazar üçün ayrıca saxlanılır. Köhnə seçim artıq aktiv deyilsə, müştəri ölkəni yenidən seçir.",
+      "evidence": [
+        "Chrome 320 piksel hesabdan qayıdış, dil və bazar dəyişikliyi, yeniləmə və passiv ölkə sınağı",
+        "Chrome hesab və demo sifariş təsdiqi sınaqları",
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck"
+      ]
+    },
+    {
+      "revision": "cart-tab-sync-1",
+      "environment": "Yerli Next.js və Chrome",
+      "result": "Bir tabda ölkə seçimi o biri tabda səbətə yeni əlavə edilmiş məhsulu silə bilirdi. Səbət və çatdırılma dəyişiklikləri ən son saxlanmış məlumatdan hesablanır və brauzer dəstəyində növbə ilə yazılır.",
+      "evidence": [
+        "Chrome gecikmiş tab bildirişi və paralel məhsul əlavələri",
+        "Chrome çatdırılma ölkəsi və demo sifariş təsdiqi",
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck"
+      ]
+    },
+    {
+      "revision": "product-fitment-links-1",
+      "environment": "Yerli Next.js və Chrome",
+      "result": "Məhsul səhifəsi axtarışda istifadə edilən kodu göstərir. Uyğun avtomobil modeli marka və model filtrləri seçilmiş kataloqu açır. Keçidlər, məhsul kodu ilə axtarış və səbətin qorunması hər iki dildə yoxlanıldı.",
+      "evidence": [
+        "Chrome 320 piksel EN/DE məhsul kodu və uyğunluq keçidləri",
+        "Chrome masaüstü və mobil kataloq axtarışı",
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck"
+      ]
+    },
+    {
+      "revision": "catalog-sort-1",
+      "environment": "Yerli Next.js və Chrome",
+      "result": "Kataloqda bazar qiymətinə görə artan və azalan sıra, eləcə də göstərilən dil üzrə ada görə sıralama əlavə edildi. Sıralama URL-də qalır və mövcud axtarış, filtrlər və dil seçimi ilə işləyir. Filtrləri sıfırlayanda sıralama saxlanılır.",
+      "evidence": [
+        "Chrome 320 piksel EN/DE qiymət, bazar, ad, filtr və sıralama sınağı",
+        "Chrome məhsul səhifəsi və kataloq axtarışı sınaqları",
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck"
+      ]
+    },
+    {
+      "revision": "catalog-stock-filter-1",
+      "environment": "Yerli Next.js, Chrome və sınaq kataloqu",
+      "result": "Stoku sıfır olan məhsullar kataloq kartlarında işarələnir. Stok filtri axtarış, uyğunluq və sıralama ilə işləyir, URL-də saxlanılır və dil dəyişəndə qalır.",
+      "evidence": [
+        "Chrome 320 piksel EN/DE stok filtri və sıfır stok sınağı",
+        "Chrome mövcud kataloqda axtarış və sıralama sınaqları",
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck"
+      ]
+    },
+    {
+      "revision": "store-catalog-isolation-1",
+      "environment": "Yerli Next.js və Chrome, ayrıca kataloq nasazlığı sınağı",
+      "result": "Haqqımızda, Əlaqə, Çatdırılma, Qaytarma və etibarlı demo sifariş təsdiqi məhsul kataloqundan asılı olmadan açılır. Kataloq sorğusu ayrıca dayandırıldı və hər iki dildə səhifələr yoxlanıldı. Mövcud kataloqla demo sifariş də keçdi.",
+      "evidence": [
+        "Chrome EN/DE kataloq nasazlığı sınağı",
+        "Chrome mövcud kataloqda mağaza və demo sifariş sınaqları",
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck"
+      ]
+    },
+    {
+      "revision": "catalog-error-retry-1",
+      "environment": "Yerli Next.js və Chrome, ayrıca kataloq nasazlığı sınağı",
+      "result": "Kataloq xəta səhifəsində təkrar cəhd təzə server sorğusu göndərir və əvvəlki filtrləri saxlayır. Əlaqə keçidi hər iki dildə nasazlıq zamanı işləyir.",
+      "evidence": [
+        "Chrome 320 piksel EN/DE kataloq nasazlığı və bərpa sınağı",
+        "Chrome mağaza məlumat səhifələri və mobil sifarişə keçid sınağı",
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck"
+      ]
+    },
+    {
+      "revision": "store-not-found-1",
+      "environment": "Yerli Next.js və Chrome",
+      "result": "Mağazada etibarsız məhsul və sifariş təsdiqi keçidləri uyğun dildə 404 səhifəsi və mağaza, əlaqə keçidləri göstərir. HTTP statusu 404 qalır. Fərdi görünüş JavaScript aktiv olan brauzerdə göstərilir.",
+      "evidence": [
+        "Chrome 320 piksel EN/DE 404 və keçid sınağı",
+        "Chrome mövcud məhsul səhifəsi və kataloq sınağı",
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck"
+      ]
+    },
+    {
+      "revision": "store-noscript-navigation-1",
+      "environment": "Yerli Next.js və Chrome",
+      "result": "JavaScript söndürüləndə normal mağaza səhifələrində kataloq və əlaqə keçidləri görünür. HTTP 404 statusu işləyir, fərdi 404 görünüşü isə JavaScript tələb edir.",
+      "evidence": [
+        "Chrome 320 piksel EN/DE JavaScript-siz mağaza naviqasiyası",
+        "Chrome EN/DE 404 sınağı",
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck"
+      ]
+    },
+    {
+      "revision": "guest-checkout-tab-sync-1",
+      "environment": "Yerli Next.js, Chrome və Supabase test bazası",
+      "result": "Eyni səbətdən iki tabda göndərilən qonaq demo sifarişləri növbələnir. İlk təsdiq çatdıqda ikinci tab dəyişmiş səbəti göstərir. İlk cavab itdikdə eyni sifariş sorğusu və nömrəsi istifadə olunur.",
+      "evidence": [
+        "Chrome iki tabda uğurlu və itirilmiş cavab sınağı",
+        "Chrome dil dəyişikliyi, səhifə yenilənməsi, səbət və sifariş təsdiqi sınaqları",
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck"
+      ]
+    },
+    {
+      "revision": "catalog-return-filters-1",
+      "environment": "Yerli Next.js və Chrome",
+      "result": "Kataloqdan açılan məhsulun geri keçidi axtarış, marka, model, il, kateqoriya, stok filtri və sıralamanı saxlayır. Dil dəyişəndə və səhifə yenilənəndə geri keçid eyni siyahını açır. Birbaşa məhsul keçidi marka kataloquna qayıdır.",
+      "evidence": [
+        "Chrome 320 piksel EN/DE məhsuldan kataloqa qayıdış",
+        "Chrome məhsul uyğunluğu, kataloq sıralaması və səbət sınaqları",
+        "pnpm run build",
+        "pnpm run lint",
+        "pnpm run typecheck"
+      ]
+    }
+  ],
+  "previews": {
+    "frontend": "http://localhost:3000",
+    "admin": "http://localhost:3000/admin",
+    "deployment": null
+  },
+  "blocker": null,
+  "nextAction": "İstifadəçi faktiki əlaqə məlumatlarını, çatdırılma və qaytarma şərtlərini verəndə müvəqqəti mətnləri admin panelindən yeniləmək. Stripe test mühiti və Vercel yayımı sona saxlanılır."
+}

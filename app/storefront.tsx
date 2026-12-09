@@ -498,7 +498,6 @@ export default function Storefront({ locale, section, product, query, products, 
   const money = (amount: number) => formatter.format(amount);
   const productMoney = (item: Product) => money(item.price[market]);
   const shop = prefix + '/shop';
-  const accountLink = prefix + '/account';
   const brandLink = (brand: string) => shop + '?brand=' + encodeURIComponent(brand);
   const nav = [[text.shop, shop], ['BMW', brandLink('BMW')], ['Mercedes-Benz', brandLink('Mercedes-Benz')], [text.about, prefix + '/about']];
 
@@ -523,10 +522,9 @@ export default function Storefront({ locale, section, product, query, products, 
             updatePreferences(current => ({ ...current, market: selected }));
           }}><option value="US">US · USD</option><option value="EU">EU · EUR</option></select></label>
           <Link className="language" href={'/' + alternate + pathname.slice(3) + (query ? '?' + query : '')} aria-label={text.language + ' · ' + alternate.toUpperCase()}>{locale.toUpperCase()}<Icon name="chevron" /></Link>
-          <Link href={accountLink} className="desktopAccount">{text.account}</Link>
           <Link href={prefix + '/cart'} className="cartLink" aria-label={text.cart + ' · ' + count}><Icon name="bag" /><span>{count}</span></Link>
           <details className="mobileMenu" key={pathname + query}><summary aria-label={text.menu}><i /><i /><i /></summary>
-            <nav aria-label={text.menu}>{nav.map(([label, href]) => <Link key={label} href={href}>{label}</Link>)}<Link href={accountLink}>{text.account}</Link></nav>
+            <nav aria-label={text.menu}>{nav.map(([label, href]) => <Link key={label} href={href}>{label}</Link>)}</nav>
           </details>
         </div>
       </div>

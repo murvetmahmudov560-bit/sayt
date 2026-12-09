@@ -35,7 +35,7 @@ export default async function Admin({ searchParams }: Props) {
 
   return <main className="adminWrap">
     <header className="adminHeader">
-      <div><p className="adminBrand">LusiveCar</p><h1>İdarəetmə paneli</h1></div>
+      <div><p className="adminBrand">Car Monarch</p><h1>İdarəetmə paneli</h1></div>
       <form action={adminSignOut}><button type="submit" className="button">Çıxış</button></form>
     </header>
     <nav aria-label="Admin bölmələri" className="adminNav">

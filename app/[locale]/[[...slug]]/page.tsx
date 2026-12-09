@@ -14,26 +14,30 @@ type Props = {
 
 const catalogSections = ['shop', 'cart', 'checkout'];
 
+async function loadBrandedContent(...args: Parameters<typeof loadStoreContent>) {
+  return (await loadStoreContent(...args))?.replace(/\bLusiveCar\b/g, 'Car Monarch') ?? null;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug = [] } = await params;
   const language = locale === 'de' ? 'de' : 'en';
   if (slug.length === 2 && slug[0] === 'checkout' && slug[1] === 'confirmation') return {
-    title: copy[language].success + ' | LusiveCar',
+    title: copy[language].success + ' | Car Monarch',
     robots: { index: false, follow: false },
     referrer: 'no-referrer',
   };
   if (slug.length === 1 && isStoreContentPage(slug[0])) {
     const page = slug[0];
-    const body = await loadStoreContent(page, language);
+    const body = await loadBrandedContent(page, language);
     return {
-      title: copy[language][page] + ' | LusiveCar',
+      title: copy[language][page] + ' | Car Monarch',
       description: (body ?? copy[language][`${page}Body`]).replace(/\s+/g, ' ').slice(0, 160),
     };
   }
   const product = slug.length === 2 && slug[0] === 'product'
     ? (await loadCatalog()).products.find(item => item.id === slug[1]) : undefined;
   return {
-    title: product ? product.name[language] + ' | LusiveCar' : 'LusiveCar | ' + copy[language].meta,
+    title: product ? product.name[language] + ' | Car Monarch' : 'Car Monarch | ' + copy[language].meta,
     description: product?.description[language] ?? copy[language].heroBody,
   };
 }
@@ -56,7 +60,7 @@ export default async function Page({ params, searchParams }: Props) {
     contentPage || confirmation ? { products: [], categories: [] } : loadCatalog(),
     checkout ? loadDelivery() : [],
     checkout ? database().then(db => db.auth.getClaims()) : null,
-    contentPage ? loadStoreContent(contentPage, locale) : null,
+    contentPage ? loadBrandedContent(contentPage, locale) : null,
   ]);
   const product = section === 'product' ? products.find(item => item.id === id) : undefined;
   if (section === 'product' && !product) notFound();

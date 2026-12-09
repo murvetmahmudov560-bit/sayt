@@ -4,7 +4,7 @@ import '../globals.css';
 import './admin.css';
 
 export const metadata: Metadata = {
-  title: 'LusiveCar Admin',
+  title: 'Car Monarch Admin',
   robots: { index: false, follow: false },
 };
 

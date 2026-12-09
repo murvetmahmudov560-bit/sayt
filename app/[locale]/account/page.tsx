@@ -9,7 +9,7 @@ const translations = {
   en: {
     title: 'Your account', email: 'Email', password: 'Password', signin: 'Sign in', signup: 'Create account', signout: 'Sign out',
     confirm: 'Check your email for a confirmation link.', signupError: 'Account creation is unavailable or the details were rejected.',
-    credentials: 'Sign-in failed. Check your email and password.', signInLink: 'Already have an account?', signUpLink: 'New to LusiveCar?',
+    credentials: 'Sign-in failed. Check your email and password.', signInLink: 'Already have an account?', signUpLink: 'New to Car Monarch?',
     orders: 'Your orders', refreshOrders: 'Refresh orders', empty: 'You have no orders yet.', loadError: 'Your orders could not be loaded.', shop: 'Back to shop',
     tracking: 'Tracking number', order: 'Order', demoOrder: 'Demo order', checkout: 'Back to checkout',
     forgot: 'Forgot your password?', updated: 'Your password was updated. Sign in with your new password.',
@@ -18,7 +18,7 @@ const translations = {
   de: {
     title: 'Dein Konto', email: 'E-Mail-Adresse', password: 'Passwort', signin: 'Anmelden', signup: 'Konto erstellen', signout: 'Abmelden',
     confirm: 'Bitte bestätige die Anmeldung über den Link in deiner E-Mail.', signupError: 'Das Konto konnte mit diesen Angaben nicht erstellt werden.',
-    credentials: 'Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort.', signInLink: 'Du hast bereits ein Konto?', signUpLink: 'Neu bei LusiveCar?',
+    credentials: 'Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort.', signInLink: 'Du hast bereits ein Konto?', signUpLink: 'Neu bei Car Monarch?',
     orders: 'Deine Bestellungen', refreshOrders: 'Bestellungen aktualisieren', empty: 'Du hast noch keine Bestellungen.', loadError: 'Deine Bestellungen konnten nicht geladen werden.', shop: 'Zurück zum Shop',
     tracking: 'Sendungsnummer', order: 'Bestellung', demoOrder: 'Demo-Bestellung', checkout: 'Zurück zur Kasse',
     forgot: 'Passwort vergessen?', updated: 'Dein Passwort wurde geändert. Melde dich mit deinem neuen Passwort an.',

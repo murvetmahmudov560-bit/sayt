@@ -7,7 +7,7 @@ export default async function AdminLogin({ searchParams }: {
   const { notice } = await searchParams;
   return <main className="adminLogin">
     <div className="adminPanel">
-      <p className="adminBrand">LusiveCar</p>
+      <p className="adminBrand">Car Monarch</p>
       <h1>İdarəetmə paneli</h1>
       {notice === 'password-updated' ? <p role="status">Parol yeniləndi. Yeni parolla daxil ol.</p>
         : notice && <p role="alert">{notice === 'access' ? 'Bu hesaba admin icazəsi verilməyib.' : 'E-poçt və ya parol qəbul edilmədi.'}</p>}

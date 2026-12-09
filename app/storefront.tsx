@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
-import { useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import { brands, copy, isStoreContentPage, type Category, type DeliveryOption, type Locale, type Market, type Product } from './catalog';
 import { startStripeTestOrder, submitDemoOrder } from './store-actions';
 import { orderNumber } from './order-details';
@@ -194,8 +194,8 @@ function Icon({ name }: { name: 'arrow' | 'bag' | 'vehicle' | 'globe' | 'chevron
 
 function Wordmark() {
   return <span className="wordmark">
-    <svg aria-hidden="true" viewBox="0 0 40 32" fill="none"><path d="M11 5h7L8 24h19l-3 5H0L11 5Z" fill="currentColor" /><path d="m24 5-8 15h8l5-9h9l2-6H24Z" fill="#8bdce2" /></svg>
-    <span>LUSIVE<span className="wordmarkEnd">CAR</span></span>
+    <Image src="/images/car-monarch.webp" width={36} height={33} alt="" />
+    <span>Car Monarch</span>
   </span>;
 }
 
@@ -260,12 +260,16 @@ function VehiclePicker({ initial, text, onSubmit, standalone, products, categori
   </form>;
 }
 
-function ProductGrid({ products, locale, money, categories, fromShop }: {
-  products: Product[]; locale: Locale; money: (product: Product) => string; categories: Category[]; fromShop?: string;
+type ProductListProps = {
+  products: Product[]; locale: Locale; money: (product: Product) => string; categories: Category[];
+};
+
+function ProductGrid({ products, locale, money, categories, fromShop, carousel = false }: ProductListProps & {
+  fromShop?: string; carousel?: boolean;
 }) {
   const source = fromShop === undefined ? '' : '?' + new URLSearchParams({ from: fromShop });
-  return <div className="productGrid">{products.map(item => <Link href={'/' + locale + '/product/' + item.id + source} className="productCard" key={item.id}>
-    <div className="productPhoto">{item.image && <Image fill unoptimized={item.image.startsWith('https:')} src={item.image} alt="" sizes="(max-width: 650px) 50vw, 25vw" />}</div>
+  return <div className={carousel ? 'productGrid carouselTrack' : 'productGrid'}>{products.map(item => <Link href={'/' + locale + '/product/' + item.id + source} className="productCard" key={item.id}>
+    <div className="productPhoto">{item.image && <Image fill unoptimized={item.image.startsWith('https:')} src={item.image} alt="" sizes={carousel ? '(max-width: 650px) 80vw, (max-width: 1024px) 50vw, 33vw' : '(max-width: 650px) 50vw, 25vw'} />}</div>
     <div className="productCaption">
       <span className="eyebrow">{item.brand} · {categories.find(category => category.id === item.category)?.name[locale]}</span>
       <h3>{item.name[locale]}</h3>
@@ -273,6 +277,65 @@ function ProductGrid({ products, locale, money, categories, fromShop }: {
       <div className="productPrice"><span>{money(item)}</span><Icon name="arrow" /></div>
     </div>
   </Link>)}</div>;
+}
+
+function ProductCarousel(props: ProductListProps) {
+  const viewport = useRef<HTMLDivElement>(null);
+  const [canScroll, setCanScroll] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const { locale, products } = props;
+  const text = copy[locale];
+
+  function move(direction: number) {
+    const scroller = viewport.current;
+    const first = scroller?.firstElementChild?.children[0];
+    const second = scroller?.firstElementChild?.children[1];
+    if (!scroller || !first || !second) return;
+
+    const limit = scroller.scrollWidth - scroller.clientWidth;
+    const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    const position = scroller.scrollLeft;
+    const wrap = direction > 0 ? position >= limit - 2 : position <= 2;
+    const left = wrap ? (direction > 0 ? 0 : limit) : position + step * direction;
+    const smooth = !wrap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scroller.scrollTo({ left, behavior: smooth ? 'smooth' : 'instant' });
+  }
+
+  useEffect(() => {
+    const scroller = viewport.current;
+    if (!scroller || !scroller.firstElementChild) return;
+    const observer = new ResizeObserver(() => setCanScroll(scroller.scrollWidth > scroller.clientWidth + 2));
+    observer.observe(scroller);
+    observer.observe(scroller.firstElementChild);
+    return () => observer.disconnect();
+  }, [products.length]);
+
+  useEffect(() => {
+    if (!canScroll || paused) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const hover = window.matchMedia('(hover: hover)');
+    const timer = window.setInterval(() => {
+      const scroller = viewport.current;
+      if (!scroller || document.hidden || reducedMotion.matches) return;
+      if (scroller.matches(':focus-within, :active') || (hover.matches && scroller.matches(':hover'))) return;
+      const bounds = scroller.getBoundingClientRect();
+      if (bounds.bottom > 0 && bounds.top < window.innerHeight) move(1);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [canScroll, paused]);
+
+  if (!products.length) return <p className="emptyPanel">{text.noResults}</p>;
+
+  return <>
+    <div className="carouselViewport" ref={viewport}>
+      <ProductGrid {...props} carousel />
+    </div>
+    {canScroll && <div className="carouselControls">
+      <button type="button" aria-label={text.carouselPrevious} onClick={() => move(-1)}>←</button>
+      <button type="button" onClick={() => setPaused(current => !current)}>{paused ? text.carouselPlay : text.carouselPause}</button>
+      <button type="button" aria-label={text.carouselNext} onClick={() => move(1)}>→</button>
+    </div>}
+  </>;
 }
 
 function OrderConfirmation({ locale, order }: { locale: Locale; order: string }) {
@@ -515,7 +578,7 @@ export default function Storefront({ locale, section, product, query, products, 
     <a className="skip" href="#content">{text.skip}</a>
     <header className="siteHeader">
       <div className="wrap headerInner">
-        <Link href={prefix} className="brand" aria-label="LusiveCar"><Wordmark /></Link>
+        <Link href={prefix} className="brand"><Wordmark /></Link>
         <nav className="mainNav" aria-label={text.menu}>{nav.map(([label, href]) => <Link key={label} href={href}>{label}</Link>)}</nav>
         <div className="headerActions">
           <label className="market"><Icon name="globe" /><select aria-label={text.region} value={market} onChange={event => {
@@ -534,11 +597,16 @@ export default function Storefront({ locale, section, product, query, products, 
     <main id="content">
       {section === 'home' && <>
         <section className="hero">
-          <Image className="heroImage" fill src="/images/hero.jpg" alt="" sizes="100vw" preload />
           <div className="wrap heroInner">
-            <h1>{text.heroTop}<br /><em>{text.heroBottom}</em></h1>
-            <p>{text.heroBody}</p>
-            <Link href={shop} className="button">{text.shopAll}<Icon name="arrow" /></Link>
+            <div className="heroCopy">
+              <h1>{text.heroTop}<br /><em>{text.heroBottom}</em></h1>
+              <p>{text.heroBody}</p>
+              <Link href={shop} className="button">{text.shopAll}<Icon name="arrow" /></Link>
+            </div>
+            <div className="heroBrand">
+              <Image src="/images/car-monarch.webp" alt="" width={860} height={786} sizes="(max-width: 650px) 58vw, 380px" preload />
+              <span>Car Monarch</span>
+            </div>
           </div>
         </section>
         <div className="wrap homePicker"><VehiclePicker initial={emptyFilters} text={text} onSubmit={applyFilters} standalone={false} products={products} categories={categories} locale={locale} /></div>
@@ -550,7 +618,7 @@ export default function Storefront({ locale, section, product, query, products, 
           </Link>)}</div>
         </section>
         <section className="wrap featuredSection"><div className="sectionHead"><h2>{text.featured}</h2><Link href={shop}>{text.shopAll}<Icon name="arrow" /></Link></div>
-          <ProductGrid products={products.slice(0, 4)} locale={locale} money={productMoney} categories={categories} />
+          <ProductCarousel products={products} locale={locale} money={productMoney} categories={categories} />
         </section>
       </>}
       {section === 'shop' && <section className="wrap pageSection">
@@ -605,7 +673,7 @@ export default function Storefront({ locale, section, product, query, products, 
       </section>}
     </main>
     <footer className="footer">
-      <div className="wrap footerTop"><Link href={prefix} aria-label="LusiveCar"><Wordmark /></Link>
+      <div className="wrap footerTop"><Link href={prefix}><Wordmark /></Link>
         <nav aria-label={text.help}>{(['about', 'contact', 'shipping', 'returns'] as const).map(key => <Link key={key} href={prefix + '/' + key}>{text[key]}</Link>)}</nav>
       </div>
       <div className="wrap footerBottom"><span>© {text.copyright}</span><span>{text.demo}</span></div>
